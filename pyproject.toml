@@ -7,6 +7,9 @@ requires-python = ">=3.12,<3.13"
 dependencies = [
     "pydantic>=2.7",
     "pandas>=2.2",
+    "google-cloud-vision>=3.16.0",
+    "pymupdf>=2.2",
+    "python-dotenv>=1.2.4",
 ]
 
 [dependency-groups]
