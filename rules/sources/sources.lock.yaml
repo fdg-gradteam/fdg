@@ -21,6 +21,11 @@ sources:
     official: true
     sha256: "a50da1ce0affc4b6e1ae2002b1e0beb143e4021fd5a2631c3229a8832769ccae"
     bytes: 43590531
+  LAW-151-2026:
+    file: law_151_2026.pdf
+    official: true
+    sha256: "08b56d57625bdccadfe3feeb3c40225071a093a6a260211c967710db44b94bc9"
+    bytes: 130045
   ANDERSEN-LAW6-EN:
     file: law_6_2025_andersen_en.pdf
     official: false

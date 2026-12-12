@@ -19,6 +19,7 @@ dev = [
     "pytest-cov>=5.0",
     "ruff>=0.6",
     "pre-commit>=3.7",
+    "hypothesis>=6.173.2",
 ]
 
 [build-system]
