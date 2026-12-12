@@ -10,6 +10,7 @@ dependencies = [
     "google-cloud-vision>=3.16.0",
     "pymupdf>=2.2",
     "python-dotenv>=1.2.4",
+    "pyyaml>=6.0.4",
 ]
 
 [dependency-groups]

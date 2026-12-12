@@ -1,15 +1,86 @@
-# Tax rules used by FDG. Kept apart from code so they can be updated and reviewed on their own.
+# FDG tax rules. Code reads every rate and limit from this file; nothing is typed into the code.
 #
-# Every rule MUST have:
-#   id:          unique, never reused (e.g. VAT-001)
-#   description: what the rule says, in plain words
-#   value:       the number or condition
-#   source:      link to the OFFICIAL text (ETA, Official Gazette)
-#   source_date: date of the official text
-#   status:      "confirmed" (checked against the official text) or "to_verify"
-#
-# Do not add a rule without a source. Code must refuse to use rules with status "to_verify"
-# in final results unless explicitly allowed.
+# Every rule MUST have: id, description, value, source, source_date, status.
+#   status: "confirmed"  = checked against the official text (Official Gazette, ETA, MoF)
+#           "to_verify"  = taken from a secondary source; results that use it show a warning
+# Money and rates are written as strings ("0.004") so they load as exact decimals.
 
-version: 0
-rules: []
+version: 1
+
+rules:
+  # ---------- Simplified regime: Law No. 6 of 2025 ----------
+  - id: SIMP-CAP-001
+    description: Maximum annual turnover (EGP) to join the simplified regime
+    value: "20000000"
+    source: "https://eta.gov.eg/ar/news/dmana-shamlana-wbla-hdwd-lshrakayna-almmwlynalmklfyn"
+    source_date: 2025-08-13
+    status: to_verify
+
+  - id: SIMP-BRACKETS-001
+    description: Simplified tax rate by annual turnover bracket. up_to is exclusive; null means up to the cap.
+    value:
+      - {up_to: "500000", rate: "0.004"}
+      - {up_to: "2000000", rate: "0.005"}
+      - {up_to: "3000000", rate: "0.0075"}
+      - {up_to: "10000000", rate: "0.01"}
+      - {up_to: null, rate: "0.015"}
+    source: "https://www.elwatannews.com/news/details/8073395 (news, not official)"
+    source_date: 2025-02-14
+    status: to_verify
+
+  - id: SIMP-METHOD-001
+    description: >-
+      How the bracket rate is applied. whole_turnover = the whole turnover at the rate of its bracket.
+      progressive = each slice at its own rate. To confirm from the official law text.
+    value: whole_turnover
+    source: "Law No. 6 of 2025 (official text still to be read)"
+    source_date: 2025-02-14
+    status: to_verify
+
+  - id: SIMP-ENTITY-001
+    description: Entity types that may join the simplified regime
+    value: [individual, company]
+    source: "Law No. 6 of 2025 (official text still to be read)"
+    source_date: 2025-02-14
+    status: to_verify
+
+  - id: SIMP-EXCL-001
+    description: >-
+      Excluded: professional consulting where at least 90% of annual turnover comes from one or two clients.
+    value: professional_consulting_concentrated
+    source: "https://sadanykhalifa.com (accounting firm summary, not official)"
+    source_date: 2025-02-14
+    status: to_verify
+
+  # ---------- Standard regime: Income Tax Law No. 91 of 2005 ----------
+  - id: PIT-BRACKETS-001
+    description: >-
+      Income tax brackets for individuals on annual net profit (EGP), as amended by Law No. 7 of 2024.
+      up_to is inclusive; null means no upper limit. Each slice is taxed at its own rate.
+    value:
+      - {up_to: "40000", rate: "0"}
+      - {up_to: "55000", rate: "0.10"}
+      - {up_to: "70000", rate: "0.15"}
+      - {up_to: "200000", rate: "0.20"}
+      - {up_to: "400000", rate: "0.225"}
+      - {up_to: "1200000", rate: "0.25"}
+      - {up_to: null, rate: "0.275"}
+    source: "https://www.bnok24.com/2024/02/ (news quoting the Official Gazette, not the text itself)"
+    source_date: 2024-02-21
+    status: to_verify
+
+  - id: PIT-HIGH-INCOME-001
+    description: >-
+      Above this net profit, Law No. 7 of 2024 removes the benefit of the lower brackets. FDG does not model
+      this yet and shows a warning instead.
+    value: "600000"
+    source: "https://www.bnok24.com/2024/02/ (news quoting the Official Gazette, not the text itself)"
+    source_date: 2024-02-21
+    status: to_verify
+
+  - id: CIT-RATE-001
+    description: Corporate income tax rate on taxable profit
+    value: "0.225"
+    source: "Income Tax Law No. 91 of 2005 (article to be checked against the text)"
+    source_date: 2005-06-09
+    status: to_verify
