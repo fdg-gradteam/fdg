@@ -7,6 +7,10 @@ requires-python = ">=3.12,<3.13"
 dependencies = [
     "pydantic>=2.7",
     "pandas>=2.2",
+    "google-cloud-vision>=3.16.0",
+    "pymupdf>=2.2",
+    "python-dotenv>=1.2.4",
+    "pyyaml>=6.0.4",
 ]
 
 [dependency-groups]
@@ -15,6 +19,7 @@ dev = [
     "pytest-cov>=5.0",
     "ruff>=0.6",
     "pre-commit>=3.7",
+    "hypothesis>=6.173.2",
 ]
 
 [build-system]
