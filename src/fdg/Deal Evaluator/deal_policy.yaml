@@ -1,0 +1,67 @@
+# FDG deal policy: the limits a sales deal is checked against before approval.
+# These are the company's own choices, not laws. Every company sets its own values.
+#
+# Every rule MUST have: id, description, value, source, source_date, status.
+# status: "default"   = FDG's starting value; results that use it show a warning
+#         "confirmed" = set or approved by the owner or the accountant
+# Percentages are written as percent ("15" means 15%), as strings so they load as exact decimals.
+
+version: 1
+rules:
+  - id: DEAL-MARGIN-REJECT-001
+    description: Pocket margin % below which the deal is rejected
+    value: "5"
+    source: "FDG default, to be set by the owner"
+    source_date: 2026-12-01
+    status: default
+
+  - id: DEAL-MARGIN-REVIEW-001
+    description: Pocket margin % below which the deal needs a manager's review
+    value: "15"
+    source: "FDG default, to be set by the owner"
+    source_date: 2026-12-01
+    status: default
+
+  - id: DEAL-DISCOUNT-MAX-001
+    description: Highest overall discount % a salesperson may give without review
+    value: "10"
+    source: "FDG default, to be set by the owner"
+    source_date: 2026-12-01
+    status: default
+
+  - id: DEAL-PAYDAYS-MAX-001
+    description: Longest payment term (days) allowed without review
+    value: "60"
+    source: "FDG default, to be set by the owner"
+    source_date: 2026-12-01
+    status: default
+
+  - id: DEAL-FINRATE-001
+    description: >-
+      Yearly cost of money % (what the company pays to borrow, or earns on its cash).
+      Used to price the payment term.
+    value: "25"
+    source: "FDG default, to be set with the accountant from the company's own borrowing rate"
+    source_date: 2026-12-01
+    status: default
+
+  - id: DEAL-LATE-DAYS-001
+    description: Average days late (customer's past deals) above which the deal needs review
+    value: "30"
+    source: "FDG default, to be set by the owner"
+    source_date: 2026-12-01
+    status: default
+
+  - id: DEAL-CONCENTRATION-001
+    description: Highest share % of the last 12 months' revenue one customer may reach
+    value: "30"
+    source: "FDG default, to be set by the owner"
+    source_date: 2026-12-01
+    status: default
+
+  - id: DEAL-ANOMALY-MIN-HISTORY-001
+    description: Fewest past deals needed before the unusual-deal check runs
+    value: "20"
+    source: "FDG default"
+    source_date: 2026-12-01
+    status: default
