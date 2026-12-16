@@ -1,0 +1,139 @@
+# Golden cases for the Forecast & What-if feature.
+#
+# Part 1, scenarios (target: 100%): a flat baseline + a scenario, expected numbers worked out BY HAND.
+# Part 2, accuracy: hide the last months of each dataset, forecast them, compare with what really
+#   happened. FDG must beat "same as last month" and stay under max_mape.
+# status: draft = written by the team | signed_off = checked by the accountant (then frozen)
+#
+# Every baseline starts in 2027-01. Each month is rounded to the piaster first, then added up.
+
+scenarios:
+  - id: S-001
+    note: No change. Profit 30,000 a month for 3 months on 50,000 opening cash.
+    baseline: {months: 3, revenue: "100000", variable_costs: "40000", fixed_costs: "30000"}
+    scenario: {}
+    opening_cash: "50000"
+    expected: {total_profit: "90000.00", ending_cash: "140000.00", first_negative_cash_month: null}
+    status: draft
+
+  - id: S-002
+    note: Price +10%. Revenue 110,000, costs unchanged, profit 40,000 x 3.
+    baseline: {months: 3, revenue: "100000", variable_costs: "40000", fixed_costs: "30000"}
+    scenario: {price_change_pct: "10"}
+    opening_cash: "0"
+    expected: {total_profit: "120000.00", ending_cash: "120000.00", first_negative_cash_month: null}
+    status: draft
+
+  - id: S-003
+    note: Volume -20%. Revenue 80,000, variable 32,000, profit 18,000 x 3.
+    baseline: {months: 3, revenue: "100000", variable_costs: "40000", fixed_costs: "30000"}
+    scenario: {volume_change_pct: "-20"}
+    opening_cash: "0"
+    expected: {total_profit: "54000.00", ending_cash: "54000.00", first_negative_cash_month: null}
+    status: draft
+
+  - id: S-004
+    note: New hires +45,000 a month. Profit -15,000 a month; 20,000 cash runs out in month 2.
+    baseline: {months: 3, revenue: "100000", variable_costs: "40000", fixed_costs: "30000"}
+    scenario: {fixed_cost_change: "45000"}
+    opening_cash: "20000"
+    expected: {total_profit: "-45000.00", ending_cash: "-25000.00", first_negative_cash_month: "2027-02-01"}
+    status: draft
+
+  - id: S-005
+    note: Supplier raises prices 10%. Variable 44,000, profit 26,000 x 12.
+    baseline: {months: 12, revenue: "100000", variable_costs: "40000", fixed_costs: "30000"}
+    scenario: {variable_cost_change_pct: "10"}
+    opening_cash: "10000"
+    expected: {total_profit: "312000.00", ending_cash: "322000.00", first_negative_cash_month: null}
+    status: draft
+
+  - id: S-006
+    note: Price -10% (a discount). Revenue 90,000, costs unchanged, profit 20,000 x 3.
+    baseline: {months: 3, revenue: "100000", variable_costs: "40000", fixed_costs: "30000"}
+    scenario: {price_change_pct: "-10"}
+    opening_cash: "5000"
+    expected: {total_profit: "60000.00", ending_cash: "65000.00", first_negative_cash_month: null}
+    status: draft
+
+  - id: S-007
+    note: >-
+      Price -5% and volume +20% together. Revenue 100,000 x 0.95 x 1.20 = 114,000,
+      variable 48,000, profit 36,000 x 6.
+    baseline: {months: 6, revenue: "100000", variable_costs: "40000", fixed_costs: "30000"}
+    scenario: {price_change_pct: "-5", volume_change_pct: "20"}
+    opening_cash: "10000"
+    expected: {total_profit: "216000.00", ending_cash: "226000.00", first_negative_cash_month: null}
+    status: draft
+
+  - id: S-008
+    note: Fixed costs +60,000. Profit -30,000 a month; 10,000 cash runs out in the first month.
+    baseline: {months: 3, revenue: "100000", variable_costs: "40000", fixed_costs: "30000"}
+    scenario: {fixed_cost_change: "60000"}
+    opening_cash: "10000"
+    expected: {total_profit: "-90000.00", ending_cash: "-80000.00", first_negative_cash_month: "2027-01-01"}
+    status: draft
+
+  - id: S-009
+    note: One employee leaves, fixed costs -8,000. Fixed 22,000, profit 38,000 x 3.
+    baseline: {months: 3, revenue: "100000", variable_costs: "40000", fixed_costs: "30000"}
+    scenario: {fixed_cost_change: "-8000"}
+    opening_cash: "0"
+    expected: {total_profit: "114000.00", ending_cash: "114000.00", first_negative_cash_month: null}
+    status: draft
+
+  - id: S-010
+    note: >-
+      All four changes. Revenue 100,000 x 1.05 x 0.90 = 94,500, variable 40,000 x 0.90 x 1.10 = 39,600,
+      fixed 35,000, profit 19,900 x 12.
+    baseline: {months: 12, revenue: "100000", variable_costs: "40000", fixed_costs: "30000"}
+    scenario:
+      price_change_pct: "5"
+      volume_change_pct: "-10"
+      variable_cost_change_pct: "10"
+      fixed_cost_change: "5000"
+    opening_cash: "20000"
+    expected: {total_profit: "238800.00", ending_cash: "258800.00", first_negative_cash_month: null}
+    status: draft
+
+  - id: S-011
+    note: >-
+      Piasters. Revenue 33,333.33 x 1.075 = 35,833.32975 -> 35,833.33, variable
+      12,345.67 x 1.033 = 12,753.07711 -> 12,753.08, fixed 9,999.99, profit 13,080.26 x 3.
+    baseline: {months: 3, revenue: "33333.33", variable_costs: "12345.67", fixed_costs: "9999.99"}
+    scenario: {price_change_pct: "7.5", variable_cost_change_pct: "3.3"}
+    opening_cash: "1000.50"
+    expected: {total_profit: "39240.78", ending_cash: "40241.28", first_negative_cash_month: null}
+    status: draft
+
+  - id: S-012
+    note: Fixed costs +45,000. Profit -15,000 x 3 uses all 45,000 cash. Exactly zero is not below zero.
+    baseline: {months: 3, revenue: "100000", variable_costs: "40000", fixed_costs: "30000"}
+    scenario: {fixed_cost_change: "45000"}
+    opening_cash: "45000"
+    expected: {total_profit: "-45000.00", ending_cash: "0.00", first_negative_cash_month: null}
+    status: draft
+
+  - id: S-013
+    note: >-
+      Fixed costs +45,000 for 14 months. Profit -15,000 a month; 180,000 cash is zero after month 12
+      and below zero in month 13, in the next year.
+    baseline: {months: 14, revenue: "100000", variable_costs: "40000", fixed_costs: "30000"}
+    scenario: {fixed_cost_change: "45000"}
+    opening_cash: "180000"
+    expected: {total_profit: "-210000.00", ending_cash: "-30000.00", first_negative_cash_month: "2028-01-01"}
+    status: draft
+
+accuracy:
+  hide_months: 6
+  # Both files are synthetic (made from a formula plus noise). max_mape is provisional until the
+  # accountant says what error is acceptable for a decision.
+  cases:
+    - id: A-001
+      file: seasonal_shop.csv
+      note: 24 months, yearly pattern and slow growth
+      max_mape: "10"
+    - id: A-002
+      file: growing_services.csv
+      note: 18 months, steady growth with noise
+      max_mape: "10"
