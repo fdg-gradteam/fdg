@@ -1,0 +1,102 @@
+# Golden cases for the Deal Evaluator (F6).
+# Every deal is dated 2026-12-01. history: demo = src/fdg/deals/demo/history.csv, none = no history.
+# expect: the verdict, the pocket margin %, and the flags (codes, in any order).
+# status: draft = worked out by the team | signed_off = checked by the accountant (then frozen)
+# Policy: rules/deal_policy.yaml as committed (FDG defaults).
+
+cases:
+  - id: G-01
+    about: healthy deal, good customer
+    customer: Nile Foods
+    lines: [{product: Oil 1L, quantity: "600", unit_list_price: "100", discount_pct: "5", unit_cost: "70"}]
+    payment_days: 30
+    history: demo
+    expect: {verdict: approve, pocket_margin_pct: "24.26", flags: []}
+    status: draft
+
+  - id: G-02
+    about: product cost leaves a thin margin
+    customer: Nile Foods
+    lines: [{product: Oil 1L, quantity: "600", unit_list_price: "100", discount_pct: "5", unit_cost: "80"}]
+    payment_days: 30
+    history: demo
+    expect: {verdict: review, pocket_margin_pct: "13.73", flags: [MARGIN_LOW]}
+    status: draft
+
+  - id: G-03
+    about: almost no profit
+    customer: Nile Foods
+    lines: [{product: Oil 1L, quantity: "600", unit_list_price: "100", discount_pct: "5", unit_cost: "92"}]
+    payment_days: 30
+    history: demo
+    # 1.10% is also far below every past deal, so the unusual check fires too
+    expect: {verdict: reject, pocket_margin_pct: "1.10", flags: [MARGIN_TOO_LOW, UNUSUAL_DEAL]}
+    status: draft
+
+  - id: G-04
+    about: big discount and long payment term, margin still fine
+    customer: Nile Foods
+    lines: [{product: Oil 1L, quantity: "600", unit_list_price: "130", discount_pct: "15", unit_cost: "70"}]
+    payment_days: 90
+    history: demo
+    expect: {verdict: review, pocket_margin_pct: "30.49", flags: [DISCOUNT_HIGH, PAYMENT_TERMS_LONG]}
+    status: draft
+
+  - id: G-05
+    about: customer who pays late
+    customer: Delta Trading
+    lines: [{product: Oil 1L, quantity: "600", unit_list_price: "100", discount_pct: "5", unit_cost: "70"}]
+    payment_days: 30
+    history: demo
+    expect: {verdict: review, pocket_margin_pct: "24.26", flags: [CUSTOMER_PAYS_LATE]}
+    status: draft
+
+  - id: G-06
+    about: new customer
+    customer: Giza New Co
+    lines: [{product: Oil 1L, quantity: "600", unit_list_price: "100", discount_pct: "5", unit_cost: "70"}]
+    payment_days: 30
+    history: demo
+    expect: {verdict: approve, pocket_margin_pct: "24.26", flags: [NEW_CUSTOMER]}
+    status: draft
+
+  - id: G-07
+    about: good total that hides one product sold under cost
+    customer: Nile Foods
+    lines:
+      - {product: Oil 1L, quantity: "600", unit_list_price: "100", discount_pct: "5", unit_cost: "60"}
+      - {product: Rice 5kg, quantity: "100", unit_list_price: "200", discount_pct: "10", unit_cost: "185"}
+    payment_days: 30
+    history: demo
+    # net 57,000 + 18,000 = 75,000; cost 36,000 + 18,500 = 54,500; financing 1,541.10
+    # pocket 18,958.90 = 25.28%. Rice: 200 - 10% = 180 < 185
+    expect: {verdict: review, pocket_margin_pct: "25.28", flags: [BELOW_COST]}
+    status: draft
+
+  - id: G-08
+    about: deal far bigger than anything before
+    customer: Nile Foods
+    lines: [{product: Oil 1L, quantity: "40000", unit_list_price: "100", discount_pct: "5", unit_cost: "70"}]
+    payment_days: 30
+    history: demo
+    expect: {verdict: review, pocket_margin_pct: "24.26", flags: [CUSTOMER_CONCENTRATION, UNUSUAL_DEAL]}
+    status: draft
+
+  - id: G-09
+    about: freight eats the margin
+    customer: Nile Foods
+    lines: [{product: Oil 1L, quantity: "600", unit_list_price: "100", discount_pct: "5", unit_cost: "70"}]
+    freight_cost: "6000"
+    payment_days: 30
+    history: demo
+    expect: {verdict: review, pocket_margin_pct: "13.73", flags: [MARGIN_LOW]}
+    status: draft
+
+  - id: G-10
+    about: no history, so only the money is checked
+    customer: Nile Foods
+    lines: [{product: Oil 1L, quantity: "600", unit_list_price: "100", discount_pct: "5", unit_cost: "70"}]
+    payment_days: 30
+    history: none
+    expect: {verdict: approve, pocket_margin_pct: "24.26", flags: [NO_HISTORY]}
+    status: draft

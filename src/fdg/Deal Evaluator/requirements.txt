@@ -1,0 +1,7 @@
+pydantic>=2
+pyyaml
+pandas
+streamlit
+pytest
+numpy
+scikit-learn
